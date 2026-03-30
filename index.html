@@ -14,7 +14,7 @@
         .ring:nth-child(2) { width: 110px; height: 110px; animation-delay: 0.4s; }    
         @keyframes ripple { 0% { transform: scale(0.5); opacity: 0; } 50% { opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }    
         .auth-screen { display: none; position: fixed; inset: 0; background: radial-gradient(circle at center, #05140d 0%, #000 100%); z-index: 9000; flex-direction: column; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.4s; }    
-        .auth-box { background: rgba(10, 10, 10, 0.8); padding: 30px; border-radius: 25px; text-align: center; width: 85%; max-width: 350px; border: 1px solid rgba(37, 211, 102, 0.3); backdrop-filter: blur(20px); box-shadow: 0 0 30px rgba(37, 211, 102, 0.1), 0 15px 35px rgba(0,0,0,0.8); animation: fadeInScale 0.5s ease-out; }    
+        .auth-box { position: relative; background: rgba(10, 10, 10, 0.8); padding: 30px; border-radius: 25px; text-align: center; width: 85%; max-width: 350px; border: 1px solid rgba(37, 211, 102, 0.3); backdrop-filter: blur(20px); box-shadow: 0 0 30px rgba(37, 211, 102, 0.1), 0 15px 35px rgba(0,0,0,0.8); animation: fadeInScale 0.5s ease-out; }    
         @keyframes fadeInScale { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }    
         .auth-box h2 { letter-spacing: 4px; margin-bottom: 25px; font-size: 22px; color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.2); }    
         .input-group { position: relative; margin-bottom: 20px; text-align: left; }    
@@ -38,7 +38,6 @@
         .nav-item.active { color: #fff; }    
         .nav-item.active i { background: rgba(37, 211, 102, 0.15); color: #25D366; box-shadow: 0 0 15px rgba(37, 211, 102, 0.1); }    
         
-        /* CHAT ÜÇÜN ƏLAVƏ STİLLƏR */
         #chat-container { flex: 1; display: flex; flex-direction: column; overflow: hidden; height: calc(100% - 100px); }
         #messages-list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth; }
         .msg { max-width: 80%; padding: 10px 15px; border-radius: 15px; font-size: 14px; position: relative; word-wrap: break-word; }
@@ -49,7 +48,6 @@
         .chat-input-area input { flex: 1; background: transparent; border: none; color: white; outline: none; font-size: 14px; }
         .send-btn { color: #25D366; cursor: pointer; font-size: 20px; }
 
-        /* Profil stilləri */
         .avatar-wrapper { width: 110px; height: 110px; border-radius: 50%; border: 3px solid #25D366; margin: 0 auto 15px; position: relative; overflow: hidden; background: #111; box-shadow: 0 0 20px rgba(37, 211, 102, 0.2); }    
         .avatar-wrapper img { width: 100%; height: 100%; object-fit: cover; }    
         .edit-icon { position: absolute; bottom: 5px; right: 5px; background: #25D366; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: black; cursor: pointer; border: 2px solid #000; }    
@@ -57,6 +55,12 @@
         .settings-item { display: flex; align-items: center; padding: 18px 20px; border-bottom: 1px solid rgba(255,255,255,0.03); cursor: pointer; }    
         .settings-item i { font-size: 18px; margin-right: 15px; color: #25D366; width: 25px; text-align: center; }    
         #imageInput { display: none; }    
+
+        /* ƏLAVƏ EDİLDİ: Admin üçün stil */
+        .admin-btn-trigger { position: absolute; top: 15px; right: 20px; font-size: 11px; color: rgba(255,255,255,0.3); cursor: pointer; z-index: 100; font-weight: bold; }
+        #admin-panel { display: none; margin-top: 15px; padding: 15px; background: #080808; border: 1px dashed #25D366; border-radius: 15px; }
+        .admin-user-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #1a1a1a; font-size: 13px; }
+        .del-user-btn { color: #ff4d4d; cursor: pointer; padding: 5px; }
     </style>    
 </head>    
 <body>  
@@ -66,6 +70,7 @@
 
     <div id="login-screen" class="auth-screen">    
         <div class="auth-box">    
+            <div class="admin-btn-trigger" onclick="openAdminMode()">Admin</div>
             <h2>SİSTEMƏ GİRİŞ</h2>    
             <div class="input-group">    
                 <label>İstifadəçi Adı</label>    
@@ -86,6 +91,7 @@
 
     <div id="register-screen" class="auth-screen">    
         <div class="auth-box">    
+            <div class="admin-btn-trigger" onclick="openAdminMode()">Admin</div>
             <h2>QEYDİYYAT</h2>    
             <div class="input-group">    
                 <label>Ad</label>    
@@ -145,8 +151,14 @@
                 </div>    
                 <input type="file" id="imageInput" accept="image/*">    
                 <h3 id="user-display" style="margin-bottom: 5px; letter-spacing: 1px;">İstifadəçi</h3>    
-                <p style="color: #25D366; font-size: 12px; margin-top: 0; font-weight: bold;">Online</p>    
+                <p id="status-text" style="color: #25D366; font-size: 12px; margin-top: 0; font-weight: bold;">Online</p>    
+                
                 <div class="settings-list">    
+                    <div id="admin-panel">
+                        <h4 style="color:#25D366; margin-bottom:10px;">İstifadəçilər</h4>
+                        <div id="user-list-container"></div>
+                    </div>
+
                     <div class="settings-item" onclick="logout()">    
                         <i class="fa-solid fa-right-from-bracket" style="color: #ff9f43;"></i>    
                         <div class="text">Hesabdan çıxış</div>    
@@ -170,7 +182,7 @@
 
 <script type="module">    
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";    
-import { getFirestore, doc, setDoc, getDoc, deleteDoc, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";    
+import { getFirestore, doc, setDoc, getDoc, deleteDoc, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";    
     
 const firebaseConfig = {    
   apiKey: "AIzaSyCBZspjgXfsN4pBRhZ1AR670e7vVctPy88",    
@@ -185,8 +197,43 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);    
     
 let currentUser = null;    
+let isAdmin = false;
+
+// --- Admin Funksiyaları ---
+window.openAdminMode = async function() {
+    const code = prompt("Admin kodunu daxil edin:");
+    if (code === "24qasim24") {
+        currentUser = "ADMIN";
+        isAdmin = true;
+        loginToApp({ pfp: "" });
+        document.getElementById('status-text').textContent = "ADMIN MODE";
+        document.getElementById('admin-panel').style.display = 'block';
+        loadUserList();
+        loadMessages();
+    } else {
+        alert("Kod səhvdir!");
+    }
+}
+
+async function loadUserList() {
+    const querySnapshot = await getDocs(collection(db, "users"));
+    const container = document.getElementById('user-list-container');
+    container.innerHTML = "";
+    querySnapshot.forEach((doc) => {
+        const div = document.createElement('div');
+        div.className = "admin-user-item";
+        div.innerHTML = `<span>${doc.id}</span> <i class="fa-solid fa-trash del-user-btn" onclick="deleteUserByAdmin('${doc.id}')"></i>`;
+        container.appendChild(div);
+    });
+}
+
+window.deleteUserByAdmin = async function(uid) {
+    if(confirm(uid + " adlı hesabı silmək istəyirsiniz?")) {
+        await deleteDoc(doc(db, "users", uid));
+        loadUserList();
+    }
+}
     
-// FIREBASE FUNKSİYALAR    
 const getUser = async (username) => {    
     const snap = await getDoc(doc(db, "users", username));    
     return snap.exists() ? snap.data() : null;    
@@ -200,7 +247,6 @@ const deleteUser = async (username) => {
     await deleteDoc(doc(db, "users", username));    
 };    
 
-// --- CHAT LOGİKASI ---
 const sendMessage = async () => {
     const input = document.getElementById('chat-msg-input');
     const msg = input.value.trim();
@@ -219,7 +265,6 @@ document.getElementById('chat-msg-input').addEventListener('keypress', (e) => {
     if (e.key === 'Enter') sendMessage();
 });
 
-// Mesajları Real-time dinləmək
 const loadMessages = () => {
     const q = query(collection(db, "messages"), orderBy("time", "asc"));
     onSnapshot(q, (snapshot) => {
@@ -236,7 +281,6 @@ const loadMessages = () => {
         list.scrollTop = list.scrollHeight;
     });
 };
-// --- CHAT LOGİKASI SONU ---
     
 window.onload = () => {    
     setTimeout(() => {    
@@ -290,8 +334,10 @@ window.handleLogin = async function() {
     const data = await getUser(user);    
     if (data && data.password === pass) {    
         currentUser = user;    
+        isAdmin = false;
+        document.getElementById('admin-panel').style.display = 'none';
         loginToApp(data);    
-        loadMessages(); // Login olanda chatı yüklə
+        loadMessages();
     } else {    
         err.textContent = "Yanlış məlumat!";    
     }    
@@ -305,7 +351,10 @@ function loginToApp(data) {
         document.getElementById('profileImg').src = data.pfp;    
         document.getElementById('profileImg').style.display = 'block';    
         document.getElementById('defIcon').style.display = 'none';    
-    }    
+    } else {
+        document.getElementById('profileImg').style.display = 'none';    
+        document.getElementById('defIcon').style.display = 'block';
+    }
 }    
     
 window.deleteAccount = async function() {    
@@ -321,21 +370,56 @@ window.logout = function() { exitToLogin(); }
     
 function exitToLogin() {    
     currentUser = null;    
+    isAdmin = false;
     document.getElementById('main-wrapper').style.display = 'none';    
     showAuth('login');    
 }    
-    
+
+// --- DÜZƏLDİLMİŞ ŞƏKİL YÜKLƏMƏ (COMPRESSION) ---
 document.getElementById('imageInput').addEventListener('change', async function(e) {    
     const file = e.target.files[0];    
-    if (!file || !currentUser) return;    
+    if (!file || !currentUser) return;
+
     const reader = new FileReader();    
-    reader.onload = async function(event) {    
-        const base64 = event.target.result;    
-        const old = await getUser(currentUser);    
-        await saveUser(currentUser, { password: old.password, pfp: base64 });    
-        document.getElementById('profileImg').src = base64;    
-        document.getElementById('profileImg').style.display = 'block';    
-        document.getElementById('defIcon').style.display = 'none';    
+    reader.onload = function(event) {    
+        const img = new Image();
+        img.onload = async function() {
+            const canvas = document.createElement('canvas');
+            const MAX_WIDTH = 150; 
+            const MAX_HEIGHT = 150;
+            let width = img.width;
+            let height = img.height;
+
+            if (width > height) {
+                if (width > MAX_WIDTH) {
+                    height *= MAX_WIDTH / width;
+                    width = MAX_WIDTH;
+                }
+            } else {
+                if (height > MAX_HEIGHT) {
+                    width *= MAX_HEIGHT / height;
+                    height = MAX_HEIGHT;
+                }
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7); 
+
+            try {
+                const oldData = await getUser(currentUser);
+                await saveUser(currentUser, { password: oldData.password, pfp: compressedBase64 });
+                document.getElementById('profileImg').src = compressedBase64;    
+                document.getElementById('profileImg').style.display = 'block';    
+                document.getElementById('defIcon').style.display = 'none';
+            } catch (err) {
+                alert("Xəta baş verdi!");
+            }
+        };
+        img.src = event.target.result;
     };    
     reader.readAsDataURL(file);    
 });    
@@ -352,4 +436,4 @@ window.showPage = function(pageId, element) {
 }    
 </script>  
 </body>
-</html>
+    </html> 
